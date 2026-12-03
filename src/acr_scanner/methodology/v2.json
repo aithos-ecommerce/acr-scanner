@@ -1,0 +1,260 @@
+{
+ "$schema": "../schema/methodology.schema.json",
+ "name": "Agent Commerce Ratings scoring grid",
+ "methodology_version": "2.0.0",
+ "grid_version": "2",
+ "published": "2026-11-21",
+ "license": "CC-BY-4.0",
+ "total_points": 100,
+ "grades": [
+  {
+   "grade": "A",
+   "min_score": 80
+  },
+  {
+   "grade": "B",
+   "min_score": 60
+  },
+  {
+   "grade": "C",
+   "min_score": 40
+  },
+  {
+   "grade": "D",
+   "min_score": 20
+  },
+  {
+   "grade": "E",
+   "min_score": 0
+  }
+ ],
+ "scored_user_agents": [
+  "GPTBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-User",
+  "Perplexity-User"
+ ],
+ "ai_robot_tokens": [
+  "gptbot",
+  "chatgpt-user",
+  "oai-searchbot",
+  "claudebot",
+  "claude-user",
+  "claude-searchbot",
+  "anthropic-ai",
+  "perplexitybot",
+  "perplexity-user",
+  "google-extended",
+  "ccbot",
+  "applebot-extended",
+  "meta-externalagent",
+  "amazonbot",
+  "bytespider"
+ ],
+ "pillars": [
+  {
+   "key": "protocols",
+   "label": "Protocols",
+   "max_points": 40,
+   "controls": [
+    {
+     "key": "ucp",
+     "points": 15,
+     "title": "UCP profile",
+     "measures": "The store publishes a Universal Commerce Protocol profile.",
+     "observed": "GET /.well-known/ucp returns a profile that parses into a non-empty object."
+    },
+    {
+     "key": "checkout",
+     "points": 7,
+     "title": "Agent checkout",
+     "measures": "The UCP profile tells agents that a checkout can be completed.",
+     "observed": "One of the profile's declared capabilities has an identifier ending in 'shopping.checkout'."
+    },
+    {
+     "key": "payments",
+     "points": 5,
+     "title": "Payment handlers",
+     "measures": "The UCP profile names the payment methods an agent can use.",
+     "observed": "The profile's payment_handlers list is non-empty."
+    },
+    {
+     "key": "agent_api",
+     "points": 5,
+     "title": "Agent API (MCP)",
+     "measures": "The store exposes a Model Context Protocol endpoint agents can call.",
+     "observed": "The UCP profile lists endpoints, or one of /api/mcp, /.well-known/mcp.json, /.well-known/mcp is present."
+    },
+    {
+     "key": "a2a",
+     "points": 4,
+     "title": "A2A agent card",
+     "measures": "The store publishes an Agent-to-Agent card.",
+     "observed": "/.well-known/agent-card.json or /.well-known/agent.json is present."
+    },
+    {
+     "key": "acp",
+     "points": 2,
+     "title": "ACP",
+     "measures": "The store publishes an Agentic Commerce Protocol descriptor.",
+     "observed": "/.well-known/acp.json is present."
+    },
+    {
+     "key": "signatures",
+     "points": 2,
+     "title": "Signed agent identity",
+     "measures": "The store publishes keys that let an agent's requests be verified.",
+     "observed": "The UCP profile lists signing_keys, or /.well-known/http-message-signatures-directory is present."
+    }
+   ]
+  },
+  {
+   "key": "docs",
+   "label": "Documentation",
+   "max_points": 20,
+   "controls": [
+    {
+     "key": "llms",
+     "points": 7,
+     "title": "llms.txt",
+     "measures": "The store publishes a summary of itself for language models.",
+     "observed": "/llms.txt is present."
+    },
+    {
+     "key": "llms_full",
+     "points": 2,
+     "title": "llms-full.txt",
+     "measures": "The store publishes the long form of that summary.",
+     "observed": "/llms-full.txt is present."
+    },
+    {
+     "key": "agents_md",
+     "points": 4,
+     "title": "agents.md",
+     "measures": "The store publishes instructions addressed to agents.",
+     "observed": "/agents.md is present."
+    },
+    {
+     "key": "webmcp",
+     "points": 3,
+     "title": "WebMCP",
+     "measures": "The store exposes tools to an agent running inside the browser.",
+     "observed": "WebMCP tool declarations are detected on a fetched page."
+    },
+    {
+     "key": "robots",
+     "points": 2,
+     "title": "robots.txt",
+     "measures": "The store publishes a readable robots.txt.",
+     "observed": "GET /robots.txt returns HTTP 200."
+    },
+    {
+     "key": "robots_ai",
+     "points": 2,
+     "title": "robots.txt speaks to AI agents",
+     "measures": "robots.txt addresses AI agents by name without shutting them out.",
+     "observed": "robots.txt returns 200, names at least one known AI agent token, and no named AI agent (and not '*') is disallowed from the whole site."
+    }
+   ]
+  },
+  {
+   "key": "data",
+   "label": "Product data",
+   "max_points": 20,
+   "controls": [
+    {
+     "key": "product_ld",
+     "points": 6,
+     "title": "Product structured data",
+     "measures": "Product pages carry machine-readable product data.",
+     "observed": "A fetched product page carries schema.org Product data with a type. Of the product pages fetched, the one with the most populated fields is the one measured; the four controls below are all read from that page."
+    },
+    {
+     "key": "price",
+     "points": 4,
+     "title": "Price",
+     "measures": "The structured data states a price that matches the page.",
+     "observed": "Product data carries a price and the audit found no mismatch with the page."
+    },
+    {
+     "key": "stock",
+     "points": 4,
+     "title": "Availability",
+     "measures": "The structured data states whether the item is in stock.",
+     "observed": "Product data carries an availability value."
+    },
+    {
+     "key": "identifier",
+     "points": 3,
+     "title": "Product identifier",
+     "measures": "The structured data carries an identifier an agent can resolve.",
+     "observed": "Product data carries at least one of GTIN, SKU, MPN."
+    },
+    {
+     "key": "policies",
+     "points": 3,
+     "title": "Shipping & returns",
+     "measures": "The structured data states shipping or return terms.",
+     "observed": "Product data carries shippingDetails or hasMerchantReturnPolicy."
+    }
+   ]
+  },
+  {
+   "key": "access",
+   "label": "Access",
+   "max_points": 20,
+   "controls": [
+    {
+     "key": "reachable",
+     "points": 6,
+     "title": "Homepage reachable",
+     "measures": "The homepage is served to an ordinary browser.",
+     "observed": "GET / returns HTTP 200 with no bot challenge."
+    },
+    {
+     "key": "ua_GPTBot",
+     "points": 2,
+     "title": "GPTBot",
+     "measures": "The homepage is served to OpenAI's crawler.",
+     "observed": "GET / sent with the GPTBot user agent returns HTTP 200."
+    },
+    {
+     "key": "ua_ChatGPT-User",
+     "points": 2,
+     "title": "ChatGPT-User",
+     "measures": "The homepage is served to ChatGPT acting for a user.",
+     "observed": "GET / sent with the ChatGPT-User user agent returns HTTP 200."
+    },
+    {
+     "key": "ua_ClaudeBot",
+     "points": 2,
+     "title": "ClaudeBot",
+     "measures": "The homepage is served to Anthropic's crawler.",
+     "observed": "GET / sent with the ClaudeBot user agent returns HTTP 200."
+    },
+    {
+     "key": "ua_Claude-User",
+     "points": 2,
+     "title": "Claude-User",
+     "measures": "The homepage is served to Claude acting for a user.",
+     "observed": "GET / sent with the Claude-User user agent returns HTTP 200."
+    },
+    {
+     "key": "ua_Perplexity-User",
+     "points": 2,
+     "title": "Perplexity-User",
+     "measures": "The homepage is served to Perplexity acting for a user.",
+     "observed": "GET / sent with the Perplexity-User user agent returns HTTP 200."
+    },
+    {
+     "key": "robots_open",
+     "points": 4,
+     "title": "AI crawlers allowed in robots.txt",
+     "measures": "robots.txt does not shut AI agents out of the site.",
+     "observed": "robots.txt returns 200 and no known AI agent token (and not '*') is disallowed from the whole site."
+    }
+   ]
+  }
+ ]
+}

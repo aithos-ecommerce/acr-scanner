@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "acr-scanner: the Agent Commerce Ratings audit engine"
+message: "If you use this software or its scoring grid, please cite it as below."
+type: software
+authors:
+  - name: "Aithos"
+    website: "https://agentcommerceratings.com/"
+repository-code: "https://github.com/aithos-ecommerce/acr-scanner"
+url: "https://agentcommerceratings.com/methodology/"
+license: Apache-2.0
+version: "0.1.0"
+keywords:
+  - agentic commerce
+  - AI shopping agents
+  - e-commerce
+  - UCP
+  - MCP
+  - llms.txt
+  - schema.org
+abstract: >-
+  Open-source engine that collects, on an online store, the public evidence of the 25 checks of the
+  Agent Commerce Ratings methodology (agent protocols, documentation for language models, product
+  structured data, access for AI user agents) and scores it out of 100. The score is a pure function
+  of the evidence and of a versioned grid published as data (CC BY 4.0).

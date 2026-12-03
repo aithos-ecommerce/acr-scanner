@@ -1,0 +1,8 @@
+acr-scanner
+Copyright 2026 Aithos
+
+This product includes software developed by Aithos (https://agentcommerceratings.com/).
+
+The scoring grid (src/acr_scanner/methodology/*.json) is licensed separately under the
+Creative Commons Attribution 4.0 International license (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/

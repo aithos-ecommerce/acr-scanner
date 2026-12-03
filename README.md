@@ -1,0 +1,102 @@
+# acr-scanner
+
+**How ready is an online store for AI shopping agents?** `acr-scanner` reads a store's public pages the way an
+agent would meet them, records what it observed, and scores the store out of 100 with the
+[Agent Commerce Ratings](https://agentcommerceratings.com/) methodology. It is the engine behind the index's
+audits and behind the free check at [agentcommerceratings.com/check](https://agentcommerceratings.com/check/).
+
+```console
+$ pip install acr-scanner
+$ acr-scan example-store.com
+example-store.com  71/100  grade B   (methodology 2.0.0, engine 0.1.0)
+
+  Protocols      25/40
+    ✓ UCP profile                          15/15
+    ✓ Agent checkout                        7/7
+    ✗ Payment handlers                      0/5
+  ...
+```
+
+## What it checks
+
+25 checks in four pillars, all from public pages, with no account, cart or payment:
+
+| Pillar | Points | Checks |
+|---|---|---|
+| Protocols | 40 | UCP profile, agent checkout, payment handlers, MCP endpoint, A2A agent card, ACP, signed agent identity |
+| Documentation | 20 | llms.txt, llms-full.txt, agents.md, WebMCP, robots.txt, robots.txt naming AI agents |
+| Product data | 20 | schema.org Product, price, availability, GTIN/SKU/MPN, shipping or returns |
+| Access | 20 | homepage served to a browser without a challenge; homepage served to GPTBot, ChatGPT-User, ClaudeBot, Claude-User, Perplexity-User; no AI crawler shut out in robots.txt |
+
+Grades: A ≥ 80 · B ≥ 60 · C ≥ 40 · D ≥ 20 · E < 20. What each check means and how to pass it:
+[agentcommerceratings.com/learn](https://agentcommerceratings.com/learn/). `acr-scan grid` prints the grid.
+
+## How the score is computed
+
+Two steps, kept apart on purpose:
+
+1. **Evidence.** `scan()` fetches the homepage, robots.txt, five user-agent variants of the homepage, eleven
+   agent files (`/.well-known/ucp`, `/llms.txt`, …) and up to two product pages, and writes down what it saw:
+   statuses, bot challenges, parsed files, product structured data, with times and URLs. About 20 to 30 requests.
+2. **Score.** `score()` is a pure function of that evidence and of the grid. No network, no clock: the same
+   evidence always gives the same score.
+
+The grid is data, not code: [`src/acr_scanner/methodology/v2.json`](src/acr_scanner/methodology/v2.json) holds the
+pillars, points, thresholds and the published wording of every check. When the grid changes, a new file and a new
+`methodology_version` are published, and stored evidence is rescored without fetching anything again
+(`acr-scan rescore evidence.json`). Every result records both `engine_version` (the collection code) and
+`methodology_version` (the grid).
+
+## Use
+
+```sh
+acr-scan example.com                      # human summary
+acr-scan example.com --json               # evidence + score as JSON
+acr-scan example.com --out ./audit --raw  # writes evidence.json, score.json and the bodies read
+acr-scan rescore ./audit/evidence.json    # score again, no request
+acr-scan grid --format scoring-json       # the grid, machine-readable
+```
+
+```python
+from acr_scanner import scan, score
+
+evidence = scan("example.com")
+result = score(evidence)
+print(result.total, result.grade, [k for k, ok in result.checks.items() if not ok])
+```
+
+Options: `--max-requests` (default 40), `--budget` (seconds), `--timeout`, `--honest-ua` (send the browser-profile
+requests under the tool's own User-Agent), `--guard` (refuse private addresses and redirects to other hosts; used
+by the online service).
+
+## Manners
+
+- GET requests only. No form, no login, no cart, no checkout.
+- A random pause of 0.8 to 2.2 s between two requests to the same store, at most 40 requests per store, and the
+  scan stops at once when the store does not answer.
+- Every request carries `X-ACR-Scanner: acr-scanner/<version> (+https://agentcommerceratings.com/check/)`.
+- The browser profile uses a regular browser User-Agent, because the "Homepage reachable" check is about what an
+  ordinary visitor is served. The five AI user-agent tests send those agents' published User-Agent strings.
+  **They are a signal, not a verdict:** the real agents come from their vendors' own network addresses, and a store
+  may treat them differently from our requests. Results say "refused when the user agent is X", never "X cannot
+  buy here".
+
+## Limits
+
+- Public signals only. Nothing is purchased, so the score says whether an agent *can find and read* what it needs,
+  not whether a checkout would succeed.
+- One network location per scan. Stores that filter data-centre addresses may refuse a scan from a cloud machine
+  and serve a home connection; the evidence records the status and challenge seen so readers can tell.
+- Product pages are found from homepage links and the sitemap; a store whose product pages are only reachable
+  through search or scripts may be scored as having no product data.
+- ACP, AP2 and card-network agent programmes leave no standard public file; the ACP check is a probe.
+
+## Licence
+
+Code: Apache-2.0 (`LICENSE`). Scoring grid (`methodology/*.json`) and the Agent Commerce Ratings data:
+CC BY 4.0. Cite with `CITATION.cff`.
+
+## Contributing
+
+See `CONTRIBUTING.md`. Changes to collection go with a recorded test (no network in tests); changes to the grid go
+with a new grid file and a changelog entry.

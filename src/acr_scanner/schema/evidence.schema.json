@@ -1,0 +1,363 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/aithos-ecommerce/acr-scanner/blob/main/src/acr_scanner/schema/evidence.schema.json",
+ "title": "acr-scanner evidence (schema 1)",
+ "description": "What the engine observed on one store. The score reads only these keys. Audits of the Agent Commerce Ratings index carry more keys (private blocks); they are allowed.",
+ "type": "object",
+ "required": [
+  "domain",
+  "home",
+  "robots",
+  "agent_files",
+  "ua_tests",
+  "products",
+  "ucp"
+ ],
+ "additionalProperties": true,
+ "properties": {
+  "evidence_schema": {
+   "const": 1
+  },
+  "engine": {
+   "type": "string"
+  },
+  "engine_version": {
+   "type": "string"
+  },
+  "methodology_version": {
+   "type": "string"
+  },
+  "domain": {
+   "type": "string"
+  },
+  "started": {
+   "type": "string"
+  },
+  "finished": {
+   "type": "string"
+  },
+  "origin_country": {
+   "type": "string"
+  },
+  "measured_from": {
+   "type": "string"
+  },
+  "unreachable": {
+   "type": "string"
+  },
+  "requests": {
+   "type": "integer"
+  },
+  "home": {
+   "type": "object",
+   "properties": {
+    "url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "status": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "challenge": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "string"
+     }
+    },
+    "server": {
+     "type": "string"
+    },
+    "bytes": {
+     "type": "integer"
+    },
+    "error": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "robots": {
+   "type": "object",
+   "properties": {
+    "status": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "bytes": {
+     "type": "integer"
+    },
+    "groups": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "agents": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "rules": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "prefixItems": [
+          {
+           "enum": [
+            "allow",
+            "disallow"
+           ]
+          },
+          {
+           "type": "string"
+          }
+         ],
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "n_rules": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "sitemaps": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "agent_files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "path",
+     "present"
+    ],
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "protocol": {
+      "type": "string"
+     },
+     "status": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "present": {
+      "type": "boolean"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "ctype": {
+      "type": "string"
+     },
+     "preview": {
+      "type": "string"
+     },
+     "challenge": {
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "ua_tests": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "page",
+     "ua"
+    ],
+    "properties": {
+     "page": {
+      "enum": [
+       "accueil",
+       "produit"
+      ],
+      "description": "accueil = homepage, produit = product page (French names kept from the index's audits)"
+     },
+     "ua": {
+      "type": "string"
+     },
+     "status": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "challenge": {
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "bytes": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "products": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "is_product": {
+      "type": "boolean"
+     },
+     "status": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "jsonld_types": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "product": {
+      "type": "object",
+      "properties": {
+       "type": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "price": {},
+       "currency": {},
+       "availability": {},
+       "gtin": {},
+       "sku": {},
+       "mpn": {},
+       "shippingDetails": {},
+       "hasMerchantReturnPolicy": {},
+       "price_mismatch": {
+        "type": "boolean"
+       },
+       "n_offers": {
+        "type": "integer"
+       },
+       "variants": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   }
+  },
+  "ucp": {
+   "type": "object",
+   "properties": {
+    "version": {},
+    "capabilities": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "payment_handlers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "endpoints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "transports": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "services": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "signing_keys": {
+     "type": "integer"
+    },
+    "parse_error": {
+     "type": "boolean"
+    }
+   }
+  },
+  "platform": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "verdicts": {
+   "type": "object",
+   "properties": {
+    "platform": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "description": "older audits: platform lives here"
+  },
+  "request_log": {
+   "type": "array",
+   "items": {
+    "type": "object"
+   }
+  }
+ }
+}
