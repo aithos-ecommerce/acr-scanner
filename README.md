@@ -1,5 +1,14 @@
 # acr-scanner
 
+<p align="center">
+  <a href="https://agentcommerceratings.com/"><img src="docs/banner.webp" width="1500" alt="Is your website ready for AI shopping agents? A crowd of friendly agent characters: acr-scanner, the open engine of Agent Commerce Ratings"></a>
+</p>
+
+[![PyPI](https://img.shields.io/pypi/v/acr-scanner)](https://pypi.org/project/acr-scanner/)
+[![tests](https://github.com/aithos-ecommerce/acr-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/aithos-ecommerce/acr-scanner/actions/workflows/tests.yml)
+[![Licence: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE)
+[![Grid and data: CC BY 4.0](https://img.shields.io/badge/grid%20%26%20data-CC%20BY%204.0-green)](https://agentcommerceratings.com/methodology/)
+
 **How ready is an online store for AI shopping agents?** `acr-scanner` reads a store's public pages the way an
 agent would meet them, records what it observed, and scores the store out of 100 with the
 [Agent Commerce Ratings](https://agentcommerceratings.com/) methodology. It is the engine behind the index's
@@ -150,3 +159,8 @@ Cite with `CITATION.cff`.
 
 See `CONTRIBUTING.md`. Changes to collection go with a recorded test (no network in tests); changes to the grid go
 with a new grid file and a changelog entry.
+
+<p align="center">
+  <img src="docs/mascot-thumbs-up.webp" width="130" alt="The Agent Commerce Ratings mascot giving a thumbs up"><br>
+  <sub>The open engine of <a href="https://agentcommerceratings.com/">Agent Commerce Ratings</a>. Found a wrong score? <a href="https://github.com/aithos-ecommerce/acr-scanner/issues/new?template=score-dispute.yml">Tell us</a>.</sub>
+</p>
