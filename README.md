@@ -14,6 +14,10 @@ agent would meet them, records what it observed, and scores the store out of 100
 [Agent Commerce Ratings](https://agentcommerceratings.com/) methodology. It is the engine behind the index's
 audits and behind the free check at [agentcommerceratings.com/check](https://agentcommerceratings.com/check/).
 
+Agent Commerce Ratings aims to be **the independent, open and verifiable rating of agentic commerce readiness**: a
+neutral yardstick that merchants, platform teams and spec authors can all use, and check
+([how](#independent-open-verifiable-who-publishes-this-and-how-to-check-it)).
+
 ```console
 $ pip install acr-scanner
 $ acr-scan example-store.com
@@ -113,12 +117,20 @@ summary, and can fail below a score or a grade:
   through search or scripts may be scored as having no product data.
 - ACP, AP2 and card-network agent programmes leave no standard public file; the ACP check is a probe.
 
-## Who publishes this, and how to check it
+## Independent, open, verifiable: who publishes this, and how to check it
 
-Agent Commerce Ratings is published by Aithos (Innoestate Holdings), which also sells services and badge apps to
-online merchants. That is why everything needed to check a score is public: this engine, the grid as data, the
-evidence format and the dataset. Any published score can be reproduced with `acr-scan` and disputed (below).
-The same engine and the same grid are applied to every store, whatever its platform.
+Independence here is something you can check, not a slogan:
+
+- **Not run by a platform or a protocol author.** Agent Commerce Ratings is not run by any of the commerce
+  platforms it rates or by the authors of the protocols it measures. It is published by Aithos (Innoestate
+  Holdings), which also sells services and badge apps to online merchants. That is why everything needed to check
+  a score is public: this engine, the grid as data, the evidence format and the dataset.
+- **One grid for everyone.** The same engine and the same grid are applied to every store, whatever its platform.
+  The grid is versioned data under CC BY 4.0 ([`v2.json`](src/acr_scanner/methodology/v2.json)).
+- **Nothing else enters the score.** `score()` is a pure function of the public evidence and the grid. Any
+  published score can be reproduced with `acr-scan` and disputed in public (below).
+- **One tool among others.** Other scanners exist, some run by platforms or vendors ([Other tools](#other-tools));
+  ACR measures and does not replace them.
 
 ## Disputing a score
 
