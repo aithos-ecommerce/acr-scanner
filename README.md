@@ -161,6 +161,6 @@ See `CONTRIBUTING.md`. Changes to collection go with a recorded test (no network
 with a new grid file and a changelog entry.
 
 <p align="center">
-  <img src="docs/mascot-thumbs-up.webp" width="130" alt="The Agent Commerce Ratings mascot giving a thumbs up"><br>
+  <img src="docs/mascot-two-thumbs.webp" width="150" alt="The Agent Commerce Ratings mascot, a fluffy blue shopper with heart eyes and a shopping bag, giving two thumbs up"><br>
   <sub>The open engine of <a href="https://agentcommerceratings.com/">Agent Commerce Ratings</a>. Found a wrong score? <a href="https://github.com/aithos-ecommerce/acr-scanner/issues/new?template=score-dispute.yml">Tell us</a>.</sub>
 </p>
