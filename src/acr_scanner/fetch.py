@@ -58,6 +58,16 @@ NOT_TRIED_BUDGET = "non tenté : budget de temps dépassé (site lent)"
 NOT_TRIED_DEAD = "non tenté : site injoignable"
 NOT_TRIED_REQUESTS = "non tenté : budget de requêtes atteint"
 
+# Answers that say nothing about the store's content: the request was refused for load, or failed on the way.
+# Since 0.1.1 they never count as an absence (score.unmeasured); a scored request that gets one is retried once.
+RETRY_STATUSES = (429, 502, 503, 504)
+RETRY_WAIT_DEFAULT, RETRY_WAIT_MAX = 8.0, 30.0
+
+
+def not_measured(status, error="") -> bool:
+    """True when a request result tells nothing about the store: not tried, network error, 429 or 5xx gateway."""
+    return status is None or status in RETRY_STATUSES or str(error or "").startswith("non tenté")
+
 
 def now_iso() -> str:
     return dt.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -114,7 +124,7 @@ class Fetcher:
                  clock=time.time):
         self.min_pause, self.max_pause = min_pause, max_pause
         self.timeout = timeout
-        self.budget = budget              # seconds; 0 = none. Past it, requests are recorded « non tenté »
+        self.budget = budget              # seconds; 0 = none. Past it, unscored requests are recorded « non tenté »
         self.max_requests = max_requests  # 0 = none
         self.honest_ua = honest_ua
         self.guard = guard
@@ -176,8 +186,23 @@ class Fetcher:
             return r
         raise Refused("too many redirects")
 
-    def get(self, url, ua="browser", label="", timeout=None, keep_body=True, max_bytes=3_000_000, session=True):
-        over = self.budget and self.clock() - self.t_start > self.budget
+    def get(self, url, ua="browser", label="", timeout=None, keep_body=True, max_bytes=3_000_000, session=True,
+            scored=False):
+        """scored=True: the answer decides a control of the grid. The time budget does not apply to it (a slow
+        site is measured, not guessed), and a 429 or 5xx gateway answer is retried once after a wait."""
+        res = self._get_once(url, ua, label, keep_body, max_bytes, session, scored)
+        if scored and res.get("status") in RETRY_STATUSES and not self.dead:
+            try:
+                h = {k.lower(): v for k, v in (res.get("headers") or {}).items()}
+                wait = float(h.get("retry-after") or RETRY_WAIT_DEFAULT)
+            except (TypeError, ValueError):
+                wait = RETRY_WAIT_DEFAULT
+            self.sleep(min(max(wait, 1.0), RETRY_WAIT_MAX))
+            res = self._get_once(url, ua, label + " (2e essai)", keep_body, max_bytes, session, scored)
+        return res
+
+    def _get_once(self, url, ua, label, keep_body, max_bytes, session, scored):
+        over = self.budget and not scored and self.clock() - self.t_start > self.budget
         if self.dead:
             return self._skip(url, ua, label, NOT_TRIED_DEAD)
         if over:

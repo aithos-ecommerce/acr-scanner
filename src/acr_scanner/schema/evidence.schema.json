@@ -293,6 +293,24 @@
     }
    }
   },
+  "product_search": {
+   "type": "object",
+   "description": "Since engine 0.1.1: how the product pages were looked for. not_measured counts the answers that say nothing about the store (not tried, network error, 429, 5xx); when it is above 0 and no product page was found, the product-data controls are unmeasured, not absent.",
+   "properties": {
+    "candidates": {
+     "type": "integer"
+    },
+    "tried": {
+     "type": "integer"
+    },
+    "found": {
+     "type": "integer"
+    },
+    "not_measured": {
+     "type": "integer"
+    }
+   }
+  },
   "ucp": {
    "type": "object",
    "properties": {

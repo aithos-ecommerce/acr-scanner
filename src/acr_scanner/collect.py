@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 
 from . import agentfiles, platform, products
-from .fetch import Fetcher, is_html, now_iso
+from .fetch import Fetcher, is_html, not_measured, now_iso
 from .methodology import load as load_methodology
 from .robots import parse_robots, robots_evidence
 from .version import EVIDENCE_SCHEMA, __version__
@@ -27,7 +27,7 @@ def fetch_home(f: Fetcher, d: str) -> dict:
     """GET the homepage as a browser: www. first (unless given), then the bare domain."""
     home = None
     for base in (f"https://www.{d}/" if not d.startswith("www.") else f"https://{d}/", f"https://{d}/"):
-        home = f.get(base, label="accueil")
+        home = f.get(base, label="accueil", scored=True)
         if home.get("status"):
             break
     return home
@@ -41,7 +41,7 @@ def home_evidence(f: Fetcher, home: dict) -> dict:
 
 
 def fetch_robots(f: Fetcher, root: str):
-    rb = f.get(root + "/robots.txt", label="robots.txt")
+    rb = f.get(root + "/robots.txt", label="robots.txt", scored=True)
     text = rb.get("text", "") if rb.get("status") == 200 and not is_html(rb.get("text"), rb.get("ctype")) else ""
     ev = {"status": rb.get("status"), "bytes": len(text)}
     if text:
@@ -53,7 +53,7 @@ def ua_tests_home(f: Fetcher, base: str, home_ev: dict, uas: list[str]) -> list[
     tests = [{"page": "accueil", "ua": "browser", "status": home_ev["status"], "challenge": home_ev["challenge"],
               "bytes": home_ev["bytes"], "server": home_ev["server"]}]
     for ua in uas:
-        r = f.get(base, ua=ua, label=f"test UA {ua}", keep_body=True, session=False, max_bytes=400_000)
+        r = f.get(base, ua=ua, label=f"test UA {ua}", keep_body=True, session=False, max_bytes=400_000, scored=True)
         tests.append({"page": "accueil", "ua": ua, "status": r.get("status"), "challenge": f.log[-1].get("challenge"),
                       "bytes": f.log[-1].get("bytes"), "server": f.log[-1].get("server"), "error": r.get("error")})
     return tests
@@ -63,7 +63,7 @@ def fetch_agent_files(f: Fetcher, root: str, paths=agentfiles.AGENT_FILES, keep=
     """Agent files, each read like the audits read it. keep(path, text) receives the bodies worth keeping."""
     files, ucp_text = [], None
     for path, proto, means in paths:
-        r = f.get(root + path, label=f"fichier agent {path}")
+        r = f.get(root + path, label=f"fichier agent {path}", scored=True)
         txt, ct, st = r.get("text", ""), r.get("ctype", ""), r.get("status")
         present, kind, preview, kept = agentfiles.read_agent_file(path, st, txt, ct)
         if kept:
@@ -78,7 +78,10 @@ def fetch_agent_files(f: Fetcher, root: str, paths=agentfiles.AGENT_FILES, keep=
 
 
 def find_products(f: Fetcher, home_text: str, base: str, root: str, host: str, sitemaps: list[str],
-                  given=None, want=2, max_tries=8):
+                  given=None, want=2, max_tries=8, stats: dict | None = None):
+    """Product pages (up to ``want``). ``stats`` (optional dict) receives the search record kept in the evidence
+    as ``product_search``: pages tried, and how many of those answers say nothing (not tried, error, 429, 5xx)."""
+    n0 = len(f.log)
     cands = list(given or [])
     if not cands:
         cands = products.candidate_product_links(home_text, base, host)
@@ -91,7 +94,7 @@ def find_products(f: Fetcher, home_text: str, base: str, root: str, host: str, s
         if len(found) >= want or tried >= max_tries:
             break
         tried += 1
-        r = f.get(u, label="page produit ?")
+        r = f.get(u, label="page produit ?", scored=True)
         if r.get("status") != 200:
             continue
         ps = products.product_summary(r.get("text", ""), r.get("final", u))
@@ -99,6 +102,10 @@ def find_products(f: Fetcher, home_text: str, base: str, root: str, host: str, s
             ps["status"] = r.get("status")
             ps["_html"] = r.get("text", "")
             found.append(ps)
+    if stats is not None:
+        logs = f.log[n0:]
+        stats.update(candidates=len(cands), tried=tried, found=len(found),
+                     not_measured=sum(1 for x in logs if not_measured(x.get("status"), x.get("error"))))
     return found
 
 
@@ -161,7 +168,9 @@ def scan(domain: str, *, origin: str = "", fetcher: Fetcher | None = None, produ
 
     # 5. product pages
     sitemaps = parse_robots(robots_text)[1] if robots_text else []
-    prods = find_products(f, home.get("text", ""), base, root, host, sitemaps, given=product_urls)
+    E["product_search"] = {}
+    prods = find_products(f, home.get("text", ""), base, root, host, sitemaps, given=product_urls,
+                          stats=E["product_search"])
     for i, p in enumerate(prods, 1):
         keep(f"product{i}.html", p.get("_html", ""))
     E["products"] = [{k: v for k, v in p.items() if k != "_html"} for p in prods]

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
+from .fetch import not_measured
 from .methodology import Methodology, load as _load
 from .version import __version__ as ENGINE_VERSION
 
@@ -53,6 +54,66 @@ def platform_of(evidence: dict):
     if v is None:
         v = evidence.get("platform")
     return (v or [None])[0]
+
+
+# Where each control reads its evidence: the agent files it looks at (by path), and the other parts of the evidence.
+CONTROL_SOURCES = {
+    "ucp": ["/.well-known/ucp"], "checkout": ["/.well-known/ucp"], "payments": ["/.well-known/ucp"],
+    "agent_api": ["/.well-known/ucp", "/api/mcp", "/.well-known/mcp.json", "/.well-known/mcp"],
+    "a2a": ["/.well-known/agent-card.json", "/.well-known/agent.json"],
+    "acp": ["/.well-known/acp.json"],
+    "signatures": ["/.well-known/ucp", "/.well-known/http-message-signatures-directory"],
+    "llms": ["/llms.txt"], "llms_full": ["/llms-full.txt"], "agents_md": ["/agents.md"],
+    "webmcp": ["home"], "reachable": ["home"],
+    "robots": ["robots"], "robots_ai": ["robots"], "robots_open": ["robots"],
+    "product_ld": ["products"], "price": ["products"], "stock": ["products"], "identifier": ["products"],
+    "policies": ["products"],
+}
+
+
+def _source_unmeasured(evidence: dict, src: str, files: dict) -> bool:
+    if src == "home":
+        h = evidence.get("home") or {}
+        return not_measured(h.get("status"), h.get("error"))
+    if src == "robots":
+        r = evidence.get("robots") or {}
+        return not_measured(r.get("status"), r.get("error"))
+    if src == "products":
+        if any(p.get("is_product") for p in evidence.get("products", []) or []):
+            return False
+        ps = evidence.get("product_search")
+        if ps is not None:  # engine >= 0.1.1 records the search
+            return bool(ps.get("not_measured"))
+        # older evidence: product pages are looked for after the agent files; if those were cut short, so was the search
+        return any(str(x.get("error") or "").startswith("non tenté") for x in evidence.get("agent_files", []) or [])
+    if src.startswith("ua_"):
+        tests = [t for t in evidence.get("ua_tests", []) or [] if t.get("page") == "accueil" and t.get("ua") == src[3:]]
+        return not tests or not_measured(tests[0].get("status"), tests[0].get("error"))
+    x = files.get(src)
+    return x is not None and not_measured(x.get("status"), x.get("error"))
+
+
+def unmeasured(evidence: dict, checks: dict[str, bool] | None = None, grid: Methodology | None = None) -> list[str]:
+    """Controls that fail only because their evidence was never measured: a request not tried (time or request
+    budget), a network error, a 429 or a 5xx gateway answer. Such a failure is not an absence: the score of an
+    evidence with unmeasured controls is incomplete and should not be published as the store's score.
+    A control that passes is always measured."""
+    grid = grid or _load()
+    checks = checks if checks is not None else evaluate(evidence, grid)
+    files = {a.get("path"): a for a in evidence.get("agent_files", []) or []}
+    if not files and (evidence.get("home") or {}).get("status") == 200:
+        files = None  # agent files never collected at all
+    out = []
+    for key, ok in checks.items():
+        if ok:
+            continue
+        srcs = CONTROL_SOURCES.get(key) or ([key] if key.startswith("ua_") else [])
+        if files is None and any(s.startswith("/") for s in srcs):
+            out.append(key)
+            continue
+        if any(_source_unmeasured(evidence, s, files or {}) for s in srcs):
+            out.append(key)
+    return out
 
 
 def evaluate(evidence: dict, grid: Methodology | None = None) -> dict[str, bool]:
@@ -131,13 +192,21 @@ class Score:
     details: dict = field(default_factory=dict)
     methodology_version: str = ""
     engine_version: str = ENGINE_VERSION
+    unmeasured: list = field(default_factory=list)
+
+    @property
+    def complete(self) -> bool:
+        """False when some failed control was never measured (see ``unmeasured``): the total is then a floor,
+        not the store's score."""
+        return not self.unmeasured
 
     def as_tuple(self):
         return self.total, self.pillars, self.checks, self.details
 
     def to_dict(self) -> dict:
         return {"score": self.total, "grade": self.grade, "pillars": self.pillars, "checks": self.checks,
-                **self.details, "methodology_version": self.methodology_version, "engine_version": self.engine_version}
+                **self.details, "unmeasured": self.unmeasured, "complete": self.complete,
+                "methodology_version": self.methodology_version, "engine_version": self.engine_version}
 
 
 def score(evidence: dict, grid: Methodology | None = None) -> Score:
@@ -150,7 +219,8 @@ def score(evidence: dict, grid: Methodology | None = None) -> Score:
             pillars[weights[k][0]] += weights[k][1]
     total = sum(pillars.values())
     return Score(total=total, grade=grid.grade(total), pillars={p: pillars.get(p, 0) for p in grid.pillar_max},
-                 checks=checks, details=details_of(evidence, grid), methodology_version=grid.version)
+                 checks=checks, details=details_of(evidence, grid), methodology_version=grid.version,
+                 unmeasured=unmeasured(evidence, checks, grid))
 
 
 def score_tuple(evidence: dict, grid: Methodology | None = None):

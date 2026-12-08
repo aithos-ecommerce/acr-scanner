@@ -4,6 +4,23 @@ Two version numbers move independently: the **engine** (this package, semver) an
 scoring grid, `src/acr_scanner/methodology/v*.json`). A collection fix bumps the engine only; a grid change
 publishes a new grid file, bumps `methodology_version`, and is applied to stored evidence by rescoring.
 
+## Engine 0.1.1 — 2026-12-08
+
+A request that was not tried, failed, was rate-limited or got a gateway error never counts as an absence.
+
+- `Fetcher.get(..., scored=True)` for every request that decides a control (homepage, robots.txt, the five scored
+  user agents, agent files, sitemaps and product pages): the time budget does not apply to it, and a 429, 502, 503
+  or 504 answer is retried once after `Retry-After` (8 s by default, 30 s at most). Unscored requests (terms,
+  extra user agents, tag containers) still obey the budget.
+- `score()` returns `unmeasured`: the failed controls whose evidence was never measured (not tried, network error,
+  429, 5xx). `Score.complete` is false when the list is not empty: the total is then a floor, not the store's score,
+  and should not be published as such. Totals are unchanged (parity: the 40 audits checked give the same tuple).
+- New evidence key `product_search` (`candidates`, `tried`, `found`, `not_measured`). Older evidence has none:
+  there, product data counts as unmeasured when no product page was found and the agent files were cut short.
+- Why: with a tight time budget on a busy machine, the homepage tests could use the whole budget, so
+  `/.well-known/ucp` and the product pages were never requested and counted as absent. Collected again without
+  the cut, such stores score as they should.
+
 ## Engine 0.1.0 — unreleased
 
 - First version, extracted from the Agent Commerce Ratings audit pipeline.

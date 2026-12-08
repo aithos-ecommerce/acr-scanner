@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/aithos-ecommerce/acr-scanner"
 url: "https://agentcommerceratings.com/methodology/"
 license: Apache-2.0
-version: "0.1.0"
+version: "0.1.1"
 keywords:
   - agentic commerce
   - AI shopping agents

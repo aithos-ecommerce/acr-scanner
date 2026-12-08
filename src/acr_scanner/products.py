@@ -229,7 +229,7 @@ def sitemap_product_links(f, sitemaps, base, domain):
     urls = []
     todo = list(sitemaps[:2]) or [urljoin(base, "/sitemap.xml")]
     for sm in todo[:2]:
-        r = f.get(sm, label="sitemap", max_bytes=4_000_000)
+        r = f.get(sm, label="sitemap", max_bytes=4_000_000, scored=True)
         txt = r.get("text", "")
         if r.get("status") != 200 or not txt:
             continue
@@ -249,7 +249,7 @@ def sitemap_product_links(f, sitemaps, base, domain):
             product_child = bool(child)
             child = child or locs[:1]
             if child:
-                r2 = f.get(child[0], label="sitemap (enfant)", max_bytes=6_000_000)
+                r2 = f.get(child[0], label="sitemap (enfant)", max_bytes=6_000_000, scored=True)
                 t2 = r2.get("text", "")
                 if t2 and not t2.lstrip().startswith("<"):
                     try:
