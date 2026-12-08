@@ -1,0 +1,61 @@
+name: Score dispute
+description: A published Agent Commerce Ratings score looks wrong for a store.
+title: "Score dispute: <domain>"
+labels: ["score-dispute"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking our work. We re-audit the store with the current engine and answer here.
+        If the score changes, this issue says so, with the date and the cause.
+        You do not need to own the store. Please do not post private information.
+  - type: input
+    id: domain
+    attributes:
+      label: Store domain
+      placeholder: example-store.com
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Store page on agentcommerceratings.com
+      placeholder: https://agentcommerceratings.com/store/example-store.com/
+  - type: dropdown
+    id: check
+    attributes:
+      label: Which check looks wrong?
+      multiple: true
+      options:
+        - UCP profile
+        - Agent checkout
+        - Payment handlers
+        - Agent API (MCP)
+        - A2A agent card
+        - ACP
+        - Signed agent identity
+        - llms.txt / llms-full.txt
+        - agents.md
+        - WebMCP
+        - robots.txt
+        - Product structured data (price, availability, identifier, shipping or returns)
+        - Access for AI user agents
+        - Platform detection
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What do you see on the store?
+      description: A URL that answers, a file that exists, a page with structured data. Output of `acr-scan <domain>` helps if you ran it.
+    validations:
+      required: true
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Your relation to the store
+      options:
+        - I run or work for this store
+        - I build or host it (agency, developer, platform)
+        - Neither
