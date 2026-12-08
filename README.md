@@ -91,10 +91,47 @@ by the online service).
   through search or scripts may be scored as having no product data.
 - ACP, AP2 and card-network agent programmes leave no standard public file; the ACP check is a probe.
 
+## Who publishes this, and how to check it
+
+Agent Commerce Ratings is published by Aithos (Innoestate Holdings), which also sells services and badge apps to
+online merchants. That is why everything needed to check a score is public: this engine, the grid as data, the
+evidence format and the dataset. Any published score can be reproduced with `acr-scan` and disputed (below).
+The same engine and the same grid are applied to every store, whatever its platform.
+
+## Disputing a score
+
+If you think a published score is wrong, open a **Score dispute** issue: the store, the check you think is wrong,
+and what you see on the store. We re-audit the store with the current engine and answer in the issue. If the
+score changes, the issue says so, with the date and the cause. Errors in our own collection are also recorded in
+`CHANGELOG.md`.
+
+## Other tools
+
+`acr-scanner` is one readiness checker among several, and we would rather you used the right one for your question.
+Ours applies one public grid to every platform and publishes the results; the others below are useful to test a
+store in depth or on one protocol. Listed alphabetically, each described by its own documentation (checked
+2026-12-08):
+
+- [agent-readiness-cli](https://pypi.org/project/agent-readiness-cli/): Python, MIT. Scores any URL on llms.txt,
+  JSON-LD, AI-bot rules in robots.txt, MCP and more.
+- [agentready](https://github.com/swarmclawai/agentready): TypeScript, npm. Readiness scanner for agent-facing
+  websites, merchants, APIs and docs.
+- [AI Agent Readiness for Magento 2](https://packagist.org/packages/expandingwebcom/module-agent-readiness): MIT.
+  Runs readiness checks inside the Magento / Adobe Commerce admin.
+- [Is It Agent Ready?](https://isitagentready.com/): web scanner for discovery, content, bot access control and
+  API / MCP discovery.
+- [Shopify Agentic Readiness](https://www.shopify.com/agentic-readiness): Shopify's free scanner, 31 checks on any
+  public storefront.
+- [UCP Checker](https://ucpchecker.com/): checks a store's UCP profile.
+- Protocol validators: [ucp-schema](https://github.com/universal-commerce-protocol/ucp-schema) for UCP profiles.
+
+Missing a tool, or a description is out of date? Open a pull request on this list.
+
 ## Licence
 
-Code: Apache-2.0 (`LICENSE`). Scoring grid (`methodology/*.json`) and the Agent Commerce Ratings data:
-CC BY 4.0. Cite with `CITATION.cff`.
+Code: Apache-2.0 (`LICENSE`). Scoring grid (`methodology/*.json`) and the Agent Commerce Ratings data
+([agentcommerceratings.com/data/shops.json](https://agentcommerceratings.com/data/shops.json)): CC BY 4.0.
+Cite with `CITATION.cff`.
 
 ## Contributing
 
