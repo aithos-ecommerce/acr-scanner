@@ -69,6 +69,19 @@ Options: `--max-requests` (default 40), `--budget` (seconds), `--timeout`, `--ho
 requests under the tool's own User-Agent), `--guard` (refuse private addresses and redirects to other hosts; used
 by the online service).
 
+### In CI
+
+The [Agent Commerce Readiness Check](https://github.com/aithos-ecommerce/agent-readiness-check) GitHub Action
+runs this engine on a store (or a preview deployment), writes the score and the checks not passed to the job
+summary, and can fail below a score or a grade:
+
+```yaml
+- uses: aithos-ecommerce/agent-readiness-check@v1
+  with:
+    domain: example-store.com
+    min-grade: B
+```
+
 ## Manners
 
 - GET requests only. No form, no login, no cart, no checkout.

@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: acr
-        uses: aithos-ecommerce/agent-readiness-check@main
+        uses: aithos-ecommerce/agent-readiness-check@v1
         with:
           domain: deskbot.shop
       - run: echo "deskbot.shop ${{ steps.acr.outputs.score }}/100 ${{ steps.acr.outputs.grade }} (complete=${{ steps.acr.outputs.complete }})"
