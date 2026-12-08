@@ -6,7 +6,7 @@ agent would meet them, records what it observed, and scores the store out of 100
 audits and behind the free check at [agentcommerceratings.com/check](https://agentcommerceratings.com/check/).
 
 ```console
-$ pip install acr-scanner
+$ pip install git+https://github.com/aithos-ecommerce/acr-scanner
 $ acr-scan example-store.com
 example-store.com  71/100  grade B   (methodology 2.0.0, engine 0.1.1)
 
