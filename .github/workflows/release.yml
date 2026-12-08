@@ -1,10 +1,10 @@
 name: release
-# Publishes to PyPI when a GitHub release is published, through PyPI trusted publishing (no token stored here).
-# One-time setup by the PyPI account owner: pending publisher for project « acr-scanner », owner
-# « aithos-ecommerce », repository « acr-scanner », workflow « release.yml », environment « pypi ».
+# Builds and publishes to PyPI through trusted publishing (no token stored here).
+# Manual for now: acr-scanner is not on PyPI yet. Once the PyPI account has the pending publisher (project
+# « acr-scanner », owner « aithos-ecommerce », repository « acr-scanner », workflow « release.yml », environment
+# « pypi »), replace workflow_dispatch with `release: types: [published]` so each GitHub release publishes.
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
