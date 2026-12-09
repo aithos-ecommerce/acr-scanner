@@ -95,6 +95,30 @@ summary, and can fail below a score or a grade:
     min-grade: B
 ```
 
+### Hosted API and MCP server (no install)
+
+The same data is served by [Agent Commerce Ratings](https://agentcommerceratings.com/developers/): free, no key,
+data under CC BY 4.0.
+
+- **MCP server**: `https://api.agentcommerceratings.com/mcp` (Streamable HTTP, no authentication). Tools:
+  `get_store_rating`, `search_stores`, `get_index_stats`, `get_methodology`, and `check_store` /
+  `get_check_result` to audit a store now with this engine (about a minute, rate-limited).
+
+  ```json
+  { "mcpServers": { "agent-commerce-ratings": { "url": "https://api.agentcommerceratings.com/mcp" } } }
+  ```
+
+- **REST API**: `https://api.agentcommerceratings.com`, JSON, open to any origin
+  ([OpenAPI 3.1](https://agentcommerceratings.com/openapi.json)): `GET /v1/stores/{domain}`,
+  `GET /v1/stores?q=&country=&grade=&platform=&min_score=&limit=`, `GET /v1/stats`.
+
+  ```sh
+  curl https://api.agentcommerceratings.com/v1/stores/deskbot.shop
+  ```
+
+Reading is free within reason; live checks are limited per caller and per day. Please cite Agent Commerce Ratings
+with the date of the data.
+
 ## Manners
 
 - GET requests only. No form, no login, no cart, no checkout.
