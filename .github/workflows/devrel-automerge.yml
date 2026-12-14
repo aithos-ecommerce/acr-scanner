@@ -1,0 +1,39 @@
+# Merges the documentation PRs of the devrel agent once the tests pass.
+# Rule set by Mathieu Colla on 2026-12-09: only branches devrel/* of this repository, opened by Math1987,
+# changing documentation files only. Anything else is merged by hand.
+name: devrel-automerge
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'devrel/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge if the PR qualifies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --json number,author,headRefOid,isDraft \
+               --jq '.[0] | select(.author.login == "Math1987" and .isDraft == false) | "\(.number) \(.headRefOid)"')
+          if [ -z "$pr" ]; then echo "No open, non-draft PR by Math1987 on $BRANCH."; exit 0; fi
+          read -r number oid <<< "$pr"
+          if [ "$oid" != "$HEAD_SHA" ]; then echo "PR #$number moved since the tests ran: next run decides."; exit 0; fi
+          gh pr diff "$number" -R "$REPO" --name-only | tee files.txt
+          if grep -vqE '^(README\.md|CHANGELOG\.md|CITATION\.cff|docs/.+|\.github/ISSUE_TEMPLATE/.+)$' files.txt; then
+            echo "::notice::PR #$number changes more than documentation: merge by hand."
+            exit 0
+          fi
+          gh pr merge "$number" -R "$REPO" --merge --delete-branch --match-head-commit "$HEAD_SHA"
