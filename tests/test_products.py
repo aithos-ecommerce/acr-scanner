@@ -1,0 +1,44 @@
+from bs4 import BeautifulSoup
+
+from acr_scanner.products import microdata_items
+
+
+def items_for(body):
+    return microdata_items(BeautifulSoup(body, "html.parser"))
+
+
+def test_microdata_product_reads_offer_and_nested_brand():
+    items = items_for(
+        '<div itemscope itemtype="https://schema.org/Product">'
+        '<span itemprop="name">Blue mug</span>'
+        '<span itemprop="brand" itemscope itemtype="https://schema.org/Brand">'
+        '<span itemprop="name">Mugs Inc.</span></span>'
+        '<div itemprop="offers" itemscope itemtype="https://schema.org/Offer">'
+        '<meta itemprop="price" content="24.00"><meta itemprop="priceCurrency" content="USD">'
+        '</div></div>'
+    )
+    assert items[0]["@type"] == "Product"
+    assert items[0]["name"] == "Blue mug"
+    assert items[0]["brand"] == {"@type": "Brand", "name": "Mugs Inc."}
+    assert items[0]["offers"] == {"@type": "Offer", "price": "24.00", "priceCurrency": "USD"}
+
+
+def test_microdata_product_keeps_repeated_properties_as_a_list():
+    items = items_for(
+        '<div itemscope itemtype="https://schema.org/Product">'
+        '<span itemprop="name">Blue mug</span><span itemprop="category">Kitchen</span>'
+        '<span itemprop="category">Ceramics</span></div>'
+    )
+    assert items[0]["category"] == ["Kitchen", "Ceramics"]
+
+
+def test_microdata_items_ignores_nested_items_as_top_level_items():
+    items = items_for(
+        '<div itemscope itemtype="https://schema.org/Product">'
+        '<span itemprop="name">Blue mug</span></div>'
+    )
+    assert len(items) == 1
+
+
+def test_microdata_items_returns_empty_for_pages_without_itemscope():
+    assert items_for("<p>Not a product page</p>") == []
