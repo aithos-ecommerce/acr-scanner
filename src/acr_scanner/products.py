@@ -43,7 +43,17 @@ def jsonld_blocks(soup):
 
 def types_of(d):
     t = d.get("@type") if isinstance(d, dict) else None
-    return [t] if isinstance(t, str) else (t or [])
+    values = [t] if isinstance(t, str) else (t or [])
+    normalized = []
+    for value in values:
+        if not isinstance(value, str):
+            continue
+        if value.startswith(("http://schema.org/", "https://schema.org/")):
+            value = value.rsplit("/", 1)[-1]
+        elif value.startswith("schema:"):
+            value = value.split(":", 1)[1]
+        normalized.append(value)
+    return normalized
 
 
 def price_of(o):
