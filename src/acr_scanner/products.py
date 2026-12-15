@@ -13,6 +13,8 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
+from .fetch import same_site
+
 
 def jsonld_blocks(soup):
     out = []
@@ -195,7 +197,7 @@ def candidate_product_links(html_text, base, domain):
     for a in soup.find_all("a", href=True):
         u = urljoin(base, a["href"].split("#")[0])
         p = urlparse(u)
-        if not p.netloc.endswith(domain.replace("www.", "")) or u in seen:
+        if not same_site(p.netloc, domain) or u in seen:
             continue
         seen.add(u)
         pq_ = p.path + ("?" + p.query if p.query else "")
@@ -215,7 +217,7 @@ def slug_like_links(html_text, base, domain):
     for a in soup.find_all("a", href=True):
         u = urljoin(base, a["href"].split("#")[0].split("?")[0])
         p = urlparse(u)
-        if not p.netloc.endswith(domain.replace("www.", "")) or u in seen:
+        if not same_site(p.netloc, domain) or u in seen:
             continue
         seen.add(u)
         segs = [s for s in p.path.split("/") if s]
