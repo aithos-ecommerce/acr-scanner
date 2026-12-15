@@ -1,0 +1,15 @@
+name: Idea or new check
+description: Suggest a feature, a platform to detect, or a change to the grid.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what for?
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: For a check, the specification that defines the signal
+      description: A link. The grid should only score what a public specification defines.
