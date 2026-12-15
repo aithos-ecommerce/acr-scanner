@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 
-from acr_scanner.products import microdata_items
+from acr_scanner.products import microdata_items, product_summary
 
 
 def items_for(body):
@@ -35,10 +35,23 @@ def test_microdata_product_keeps_repeated_properties_as_a_list():
 def test_microdata_items_ignores_nested_items_as_top_level_items():
     items = items_for(
         '<div itemscope itemtype="https://schema.org/Product">'
-        '<span itemprop="name">Blue mug</span></div>'
+        '<span itemprop="name">Blue mug</span>'
+        '<div itemprop="offers" itemscope itemtype="https://schema.org/Offer">'
+        '<span itemprop="price">12.00</span></div></div>'
     )
     assert len(items) == 1
+    assert items[0]["name"] == "Blue mug"
 
 
 def test_microdata_items_returns_empty_for_pages_without_itemscope():
     assert items_for("<p>Not a product page</p>") == []
+
+
+def test_product_summary_returns_false_for_non_product_microdata():
+    html = (
+        '<ol itemscope itemtype="https://schema.org/BreadcrumbList">'
+        '<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">'
+        '<span itemprop="name">Home</span></li></ol>'
+    )
+    summary = product_summary(html, "https://example.com/breadcrumbs")
+    assert summary["is_product"] is False
