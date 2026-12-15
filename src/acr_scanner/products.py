@@ -19,6 +19,10 @@ def jsonld_blocks(soup):
     for sc in soup.find_all("script", attrs={"type": re.compile("ld\\+json", re.I)}):
         raw = sc.string or sc.get_text() or ""
         raw = raw.strip()
+        raw = re.sub(r"^\s*//\s*<\[CDATA\[\s*", "", raw)
+        raw = re.sub(r"\s*//\s*\]\]>\s*$", "", raw)
+        raw = re.sub(r"^\s*/\*\s*<\[CDATA\[\s*\*/\s*", "", raw)
+        raw = re.sub(r"\s*/\*\s*\]\]>\s*\*/\s*$", "", raw)
         if not raw:
             continue
         try:
