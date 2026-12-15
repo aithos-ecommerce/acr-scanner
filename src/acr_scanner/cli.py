@@ -21,11 +21,14 @@ def _print_human(ev: dict, s, out=None):
     home = ev.get("home") or {}
     if home.get("status") != 200 or home.get("challenge"):
         w(f"  homepage: {home.get('status') or home.get('error') or 'no answer'} {', '.join(home.get('challenge') or [])}\n")
+    if s.unmeasured:
+        w("  INCOMPLETE: " + ", ".join(s.unmeasured) + " could not be measured; this total is a floor.\n")
     for p in grid.raw["pillars"]:
         w(f"\n  {p['label']:<14} {s.pillars[p['key']]:>2}/{p['max_points']}\n")
         for c in p["controls"]:
             ok = s.checks[c["key"]]
-            w(f"    {'✓' if ok else '✗'} {c['title']:<36} {c['points'] if ok else 0:>2}/{c['points']}\n")
+            unknown = c["key"] in s.unmeasured
+            w(f"    {'?' if unknown else '✓' if ok else '✗'} {c['title']:<36} {c['points'] if ok else 0:>2}/{c['points']}\n")
     w(f"\n  {ev.get('requests', 0)} requests, {ev.get('started')} → {ev.get('finished')}\n")
     w("  AI user-agent tests are a signal: real agents come from their vendors' own addresses.\n")
     w(f"  What each control means and how to fix it: {LEARN}\n")
@@ -97,7 +100,8 @@ def main(argv=None):
             if a.json:
                 print(json.dumps({"file": f, **s.to_dict()}, ensure_ascii=False))
             else:
-                print(f"{s.total:>3} {s.grade}  {ev.get('domain', '?')}  {f}")
+                status = "INCOMPLETE " if s.unmeasured else ""
+                print(f"{status}{s.total:>3} {s.grade}  {ev.get('domain', '?')}  {f}")
         return rc
 
     if a.cmd == "grid":
