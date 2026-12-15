@@ -10,6 +10,7 @@ OFF_SETTINGS = re.compile(r"disable-funding=[^&\"'\s]*|disableFunding[\"']?\s*[:
 
 PLATFORMS = [
     ("Shopify", r"cdn\.shopify\.com|myshopify\.com|Shopify\.theme|x-shopify"),
+    ("Fourthwall", r"cdn\.fourthwall\.com|imgproxy\.fourthwall\.com"),
     ("Salesforce Commerce Cloud", r"demandware|dwstatic|/on/demandware\.store|dwanonymous|dwsid"),
     ("Magento / Adobe Commerce", r"Magento_|mage/cookies|static/version\d+|requirejs-config|x-magento|mage-cache"),
     ("BigCommerce", r"bigcommerce|cdn\d*\.bcapp|stencil-utils|BCData"),
@@ -54,7 +55,8 @@ PLATFORMS = [
 ]
 
 SAAS = {"Shopify", "BigCommerce", "Nuvemshop / Tiendanube", "Tray", "Wix", "Squarespace", "Cafe24",
-        "Godomall (NHN Commerce)", "Duda", "GoDaddy Website Builder", "Imweb", "Shoptet", "IdoSell", "Ecwid"}
+        "Godomall (NHN Commerce)", "Duda", "GoDaddy Website Builder", "Imweb", "Shoptet", "IdoSell", "Ecwid",
+        "Fourthwall"}
 NOT_SHOP = {"WordPress", "Drupal", "Sitecore", "Kentico", "Umbraco", "Optimizely Commerce / Episerver"}
 
 
