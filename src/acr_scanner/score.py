@@ -128,7 +128,7 @@ def evaluate(evidence: dict, grid: Methodology | None = None) -> dict[str, bool]
     prod = best_product(evidence)
     has_ld = bool(prod and prod.get("type"))
     rules = {
-        "ucp": lambda: bool(ucp),
+        "ucp": lambda: bool(ucp) and not ucp.get("parse_error"),
         "checkout": lambda: any(x.endswith("shopping.checkout") for x in caps),
         "payments": lambda: bool(ucp.get("payment_handlers")),
         "agent_api": lambda: bool(ucp.get("endpoints")) or present(evidence, "/api/mcp", "/.well-known/mcp.json", "/.well-known/mcp"),

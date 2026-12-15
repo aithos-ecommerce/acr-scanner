@@ -82,7 +82,11 @@ def ucp_details(text):
         j = json.loads(text)
     except Exception:
         return {"parse_error": True}
+    if not isinstance(j, dict):
+        return {"parse_error": True}
     u = j.get("ucp", j)
+    if not isinstance(u, dict):
+        return {"parse_error": True}
     svc = u.get("services") or {}
     trans = sorted({x.get("transport", "") for v in svc.values() for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)})
     eps = sorted({x.get("endpoint", "") for v in svc.values() for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict) and x.get("endpoint")})
