@@ -6,6 +6,7 @@ MAX_RULES_KEPT = 60  # rules stored per group in the evidence (the score reads t
 
 def parse_robots(text: str):
     """(groups, sitemaps, content signals, other directives). Groups: {"agents": [...], "rules": [(kind, path)]}."""
+    text = text.lstrip("\ufeff")
     groups, cur, last_was_ua = [], None, False
     sitemaps, signals, other = [], [], []
     for raw in text.splitlines():
