@@ -84,9 +84,10 @@ by the online service).
 
 ### In CI
 
-The [Agent Commerce Readiness Check](https://github.com/aithos-ecommerce/agent-readiness-check) GitHub Action
-runs this engine on a store (or a preview deployment), writes the score and the checks not passed to the job
-summary, and can fail below a score or a grade:
+The [Agent Commerce Readiness Check](https://github.com/marketplace/actions/agent-commerce-readiness-check) GitHub
+Action ([source](https://github.com/aithos-ecommerce/agent-readiness-check)) runs this engine on a store (or a
+preview deployment), writes the score and the checks not passed to the job summary, and can fail below a score or a
+grade:
 
 ```yaml
 - uses: aithos-ecommerce/agent-readiness-check@v1
