@@ -33,8 +33,12 @@ def jsonld_blocks(soup):
         while stack:
             d = stack.pop(0)
             if isinstance(d, dict):
-                if "@graph" in d and isinstance(d["@graph"], list):
-                    stack.extend(d["@graph"])
+                for key in ("@graph", "mainEntity"):
+                    nested = d.get(key)
+                    if isinstance(nested, list):
+                        stack.extend(nested)
+                    elif isinstance(nested, dict):
+                        stack.append(nested)
                 out.append(d)
             elif isinstance(d, list):
                 stack.extend(d)
