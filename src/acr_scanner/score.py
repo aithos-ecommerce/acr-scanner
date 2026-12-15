@@ -24,7 +24,7 @@ def robots_ai(evidence: dict, tokens: list[str] | None = None) -> tuple[list[str
     tokens = tokens if tokens is not None else _load().ai_robot_tokens
     named, blocked = set(), set()
     for g in (evidence.get("robots") or {}).get("groups", []) or []:
-        rules = [tuple(r) for r in g.get("rules", [])]
+        rules = [(kind, "/" if path == "/*" else path) for kind, path in g.get("rules", [])]
         full_block = ("disallow", "/") in rules and ("allow", "/") not in rules
         for a in g.get("agents", []):
             al = a.lower()
