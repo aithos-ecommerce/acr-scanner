@@ -122,9 +122,12 @@ def product_summary(html_text, url):
     if prod:
         offers = prod.get("offers")
         hv = prod.get("hasVariant")
-        v0 = hv[0] if isinstance(hv, list) and hv and isinstance(hv[0], dict) else (hv if isinstance(hv, dict) else {})
-        if not offers and v0:
-            offers = v0.get("offers")
+        variants = [v for v in (hv if isinstance(hv, list) else [hv]) if isinstance(v, dict)]
+        variant = variants[0] if variants else {}
+        if not offers:
+            # Keep identifiers and offer details on the same variant.
+            variant = next((v for v in variants if v.get("offers")), variant)
+            offers = variant.get("offers")
         if isinstance(offers, dict) and offers.get("@type") == "AggregateOffer":
             offer_list = offers.get("offers") or [offers]
         else:
@@ -132,17 +135,17 @@ def product_summary(html_text, url):
         o = offer_list[0] if offer_list else {}
         if not isinstance(o, dict):
             o = {}
-        brand = prod.get("brand") or prod.get("Brand") or v0.get("brand")  # SmartEtailing writes "Brand"
+        brand = prod.get("brand") or prod.get("Brand") or variant.get("brand")  # SmartEtailing writes "Brand"
         res["product"] = {
             "type": types_of(prod),
             "name": str(prod.get("name", ""))[:140],
             "brand": (brand.get("name") if isinstance(brand, dict) else brand) or "",
             "description": bool(prod.get("description")),
             "image": bool(prod.get("image")),
-            "sku": prod.get("sku") or o.get("sku") or v0.get("sku") or "",
+            "sku": prod.get("sku") or o.get("sku") or variant.get("sku") or "",
             # ProductGroup: identifiers usually sit on the variants
-            "gtin": next((prod.get(k) or o.get(k) or v0.get(k) for k in ("gtin", "gtin13", "gtin12", "gtin14", "gtin8") if prod.get(k) or o.get(k) or v0.get(k)), ""),
-            "mpn": prod.get("mpn") or v0.get("mpn") or "",
+            "gtin": next((prod.get(k) or o.get(k) or variant.get(k) for k in ("gtin", "gtin13", "gtin12", "gtin14", "gtin8") if prod.get(k) or o.get(k) or variant.get(k)), ""),
+            "mpn": prod.get("mpn") or variant.get("mpn") or "",
             "price": price_of(o),
             "currency": o.get("priceCurrency") or "",
             "availability": str(o.get("availability", "")).replace("https://schema.org/", "").replace("http://schema.org/", ""),
