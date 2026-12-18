@@ -163,3 +163,19 @@ def test_evidence_matches_published_schema():
     schema = json.loads(resources.files("acr_scanner").joinpath("schema/evidence.schema.json").read_text())
     ev = scan("mugs.example", fetcher=fetcher(good_store()))
     jsonschema.validate(json.loads(json.dumps(ev)), schema)
+
+
+def test_product_group_uses_one_variant_with_an_offer():
+    site = good_store()
+    group = {"@type": "ProductGroup", "hasVariant": [
+        {"@type": "Product", "sku": "STUB", "mpn": "STUB-ONLY"},
+        {"@type": "Product", "sku": "MUG-2", "gtin13": "0123456789012",
+         "offers": {"@type": "Offer", "price": "19.00", "priceCurrency": "USD",
+                    "availability": "https://schema.org/InStock"}},
+    ]}
+    html = '<script type="application/ld+json">' + json.dumps(group) + '</script>' + PAD
+    site.routes["https://www.mugs.example/products/blue-mug"] = (200, H, html)
+    ev = scan("mugs.example", fetcher=fetcher(site))
+    product = next(p["product"] for p in ev["products"] if p["url"].endswith("/blue-mug"))
+    assert (product["price"], product["currency"], product["availability"]) == ("19.00", "USD", "InStock")
+    assert (product["sku"], product["gtin"], product["mpn"]) == ("MUG-2", "0123456789012", "")
