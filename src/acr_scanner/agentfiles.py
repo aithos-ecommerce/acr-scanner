@@ -29,7 +29,7 @@ def valid_agent_file(path, text, ctype=""):
     except Exception:
         j = None
     if path == "/.well-known/ucp":
-        return isinstance(j, dict) and "ucp" in j
+        return isinstance(j, dict) and isinstance(j.get("ucp"), dict)
     if path in ("/.well-known/agent-card.json", "/.well-known/agent.json"):
         return isinstance(j, dict) and "name" in j and any(k in j for k in ("skills", "capabilities", "url", "protocolVersion"))
     if path in ("/.well-known/mcp.json", "/.well-known/mcp"):
@@ -82,18 +82,31 @@ def ucp_details(text):
         j = json.loads(text)
     except Exception:
         return {"parse_error": True}
+    if not isinstance(j, dict):
+        return {}
     u = j.get("ucp", j)
-    svc = u.get("services") or {}
+    if not isinstance(u, dict):
+        return {}
+
+    svc = u.get("services")
+    if not isinstance(svc, dict):
+        svc = {}
     trans = sorted({x.get("transport", "") for v in svc.values() for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)})
     eps = sorted({x.get("endpoint", "") for v in svc.values() for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict) and x.get("endpoint")})
     ph = u.get("payment_handlers") or j.get("payment_handlers") or {}
     handlers = sorted({(x.get("id") or k) for k, v in ph.items() for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict)}) if isinstance(ph, dict) else []
+    capabilities = u.get("capabilities") or {}
+    if not isinstance(capabilities, (dict, list)):
+        capabilities = []
+    signing_keys = j.get("signing_keys") or []
+    if not isinstance(signing_keys, list):
+        signing_keys = []
     return {"version": u.get("version", ""), "services": sorted(svc), "transports": trans, "endpoints": eps[:6],
-            "capabilities": sorted(u.get("capabilities") or {}), "payment_handlers": handlers,
-            "signing_keys": len(j.get("signing_keys") or [])}
+            "capabilities": sorted(capabilities), "payment_handlers": handlers,
+            "signing_keys": len(signing_keys)}
 
 
-WEBMCP = re.compile(r"<script[^>]*(webmcp|data-mcp-url)[^>]*>|navigator\.modelContext", re.I)
+WEBMCP = re.compile(r"<script[^>]*(webmcp|data-mcp-url)[^>]*>|navigator\\.modelContext", re.I)
 
 
 def webmcp_entry(html_text):
