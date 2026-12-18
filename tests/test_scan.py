@@ -163,3 +163,21 @@ def test_evidence_matches_published_schema():
     schema = json.loads(resources.files("acr_scanner").joinpath("schema/evidence.schema.json").read_text())
     ev = scan("mugs.example", fetcher=fetcher(good_store()))
     jsonschema.validate(json.loads(json.dumps(ev)), schema)
+
+
+
+@pytest.mark.parametrize("ucp_body", ["[]", '"x"', '{"ucp":[]}'])
+def test_non_object_ucp_profiles_do_not_crash_or_score(ucp_body):
+    """Malformed UCP shapes are measured as absent, never as a passing UCP control."""
+    routes = dict(good_store().routes)
+    routes["https://www.mugs.example/.well-known/ucp"] = (200, J, ucp_body)
+
+    ev = scan("mugs.example", fetcher=fetcher(FakeSite(routes)))
+    s = score(ev)
+
+    assert ev["ucp"] == {}
+    assert not s.checks["ucp"]
+    assert not s.checks["checkout"]
+    assert not s.checks["payments"]
+    assert not s.checks["signatures"]
+    assert "ucp" not in s.unmeasured
