@@ -106,7 +106,7 @@ def ucp_details(text):
             "signing_keys": len(signing_keys)}
 
 
-WEBMCP = re.compile(r"<script[^>]*(webmcp|data-mcp-url)[^>]*>|navigator\\.modelContext", re.I)
+WEBMCP = re.compile(r"<script[^>]*(webmcp|data-mcp-url)[^>]*>|navigator\.modelContext", re.I)
 
 
 def webmcp_entry(html_text):
