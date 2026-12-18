@@ -21,19 +21,23 @@ def present(evidence: dict, *paths: str) -> bool:
 
 def robots_ai(evidence: dict, tokens: list[str] | None = None) -> tuple[list[str], list[str]]:
     """(AI bots named in robots.txt, AI bots, or '*', disallowed from the whole site)."""
-    tokens = tokens if tokens is not None else _load().ai_robot_tokens
-    named, blocked = set(), set()
+    token_set = {t.lower() for t in (tokens if tokens is not None else _load().ai_robot_tokens)}
+    rules_by_agent: dict[str, set[tuple[str, str]]] = {}
+    display_name: dict[str, str] = {}
     for g in (evidence.get("robots") or {}).get("groups", []) or []:
         rules = [tuple(r) for r in g.get("rules", [])]
-        full_block = ("disallow", "/") in rules and ("allow", "/") not in rules
         for a in g.get("agents", []):
             al = a.lower()
-            if al in tokens:
-                named.add(a)
-                if full_block:
-                    blocked.add(a)
-            elif al == "*" and full_block:
-                blocked.add("*")
+            if al in token_set or al == "*":
+                rules_by_agent.setdefault(al, set()).update(rules)
+                display_name.setdefault(al, "*" if al == "*" else a)
+    named, blocked = [], []
+    for al, rules in rules_by_agent.items():
+        name = display_name[al]
+        if al in token_set:
+            named.append(name)
+        if ("disallow", "/") in rules and ("allow", "/") not in rules:
+            blocked.append(name)
     return sorted(named), sorted(blocked)
 
 

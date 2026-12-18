@@ -53,6 +53,35 @@ def test_robots_rules():
     assert score(minimal(robots={"status": 200, "groups": groups})).checks["robots_open"]
 
 
+def test_robots_combines_groups_per_agent():
+    groups = [{"agents": ["GPTBot"], "rules": [["disallow", "/"]]}, {"agents": ["GPTBot"], "rules": [["allow", "/"]]}]
+    s = score(minimal(robots={"status": 200, "groups": groups}))
+    assert s.checks["robots_ai"] and s.checks["robots_open"]
+    assert s.details["ai_bots_named"] == ["GPTBot"] and s.details["ai_bots_blocked"] == []
+
+    groups = [{"agents": ["GPTBot"], "rules": [["disallow", "/"]]}, {"agents": ["gptbot"], "rules": [["allow", "/"]]}]
+    s = score(minimal(robots={"status": 200, "groups": groups}))
+    assert s.checks["robots_ai"] and s.checks["robots_open"]
+    assert s.details["ai_bots_named"] == ["GPTBot"] and s.details["ai_bots_blocked"] == []
+
+    groups = [{"agents": ["*"], "rules": [["disallow", "/"]]}, {"agents": ["*"], "rules": [["allow", "/"]]}]
+    s = score(minimal(robots={"status": 200, "groups": groups}))
+    assert s.checks["robots_open"] and s.details["ai_bots_blocked"] == []
+
+    groups = [{"agents": ["GPTBot"], "rules": [["disallow", "/"]]},
+              {"agents": ["gptbot"], "rules": [["disallow", "/cart"]]}]
+    s = score(minimal(robots={"status": 200, "groups": groups}))
+    assert not s.checks["robots_ai"] and not s.checks["robots_open"]
+    assert s.details["ai_bots_blocked"] == ["GPTBot"]
+
+    groups = [{"agents": ["GPTBot", "ClaudeBot"], "rules": [["disallow", "/"]]},
+              {"agents": ["gptbot"], "rules": [["allow", "/"]]}]
+    s = score(minimal(robots={"status": 200, "groups": groups}))
+    assert not s.checks["robots_ai"] and not s.checks["robots_open"]
+    assert s.details["ai_bots_named"] == ["ClaudeBot", "GPTBot"]
+    assert s.details["ai_bots_blocked"] == ["ClaudeBot"]
+
+
 def test_best_product_page_is_measured():
     p1 = {"is_product": True, "product": {"type": ["Product"], "price": "10"}}
     p2 = {"is_product": True, "product": {"type": ["Product"], "price": "10", "availability": "InStock", "sku": "A",

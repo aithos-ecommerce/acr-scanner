@@ -179,3 +179,13 @@ def test_product_group_uses_one_variant_with_an_offer():
     product = next(p["product"] for p in ev["products"] if p["url"].endswith("/blue-mug"))
     assert (product["price"], product["currency"], product["availability"]) == ("19.00", "USD", "InStock")
     assert (product["sku"], product["gtin"], product["mpn"]) == ("MUG-2", "0123456789012", "")
+
+
+def test_robots_split_groups_combined_end_to_end():
+    robots = "User-agent: GPTBot\nDisallow: /\n\nUser-agent: gptbot\nAllow: /\n"
+    site = good_store()
+    site.routes["https://www.mugs.example/robots.txt"] = (200, T, robots)
+    ev = scan("mugs.example", fetcher=fetcher(site))
+    s = score(ev)
+    assert s.checks["robots_ai"] and s.checks["robots_open"]
+    assert s.details["ai_bots_named"] == ["GPTBot"] and s.details["ai_bots_blocked"] == []
