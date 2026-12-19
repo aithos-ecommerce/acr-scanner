@@ -8,7 +8,7 @@ def parse_robots(text: str):
     """(groups, sitemaps, content signals, other directives). Groups: {"agents": [...], "rules": [(kind, path)]}."""
     groups, cur, last_was_ua = [], None, False
     sitemaps, signals, other = [], [], []
-    for raw in text.splitlines():
+    for raw in text.removeprefix("\ufeff").splitlines():
         line = raw.split("#", 1)[0].strip()
         if raw.strip().lower().startswith("# content-signal") or raw.lower().startswith("content-signal"):
             signals.append(raw.strip().lstrip("# ").strip())
