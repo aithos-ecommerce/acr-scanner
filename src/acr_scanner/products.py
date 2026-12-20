@@ -267,5 +267,5 @@ def sitemap_product_links(f, sitemaps, base, domain):
         urls.extend(prod or [])
         if urls:
             break
-    random.shuffle(urls)
+    random.Random(domain).shuffle(urls)
     return urls[:10]
