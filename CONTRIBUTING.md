@@ -8,6 +8,10 @@ Python changes that come with a way to reproduce them.
 1. Pick an issue labelled [`good first issue`](https://github.com/aithos-ecommerce/acr-scanner/labels/good%20first%20issue)
    or [`help wanted`](https://github.com/aithos-ecommerce/acr-scanner/labels/help%20wanted), and say in a comment
    that you are taking it. Found something else? Open an issue first if it changes scores; otherwise go ahead.
+
+   For now we accept **one pull request per contributor**, so that the open issues go to as many people as
+   possible. If one of yours is already merged, please do not start another: we would have to close it, whatever
+   its quality. Claim one issue at a time, and wait for a maintainer's reply before you start.
 2. Set up (Python 3.10 or later):
 
    ```sh
