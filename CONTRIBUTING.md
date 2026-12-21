@@ -11,7 +11,8 @@ Python changes that come with a way to reproduce them.
 
    For now we accept **one pull request per contributor**, so that the open issues go to as many people as
    possible. If one of yours is already merged, please do not start another: we would have to close it, whatever
-   its quality. Claim one issue at a time, and wait for a maintainer's reply before you start.
+   its quality. You don't need to wait for an answer before you start: a pull request that comes without a claim
+   is welcome too, and we merge it as soon as it is ready.
 2. Set up (Python 3.10 or later):
 
    ```sh
