@@ -168,13 +168,16 @@ score changes, the issue says so, with the date and the cause. Errors in our own
 
 `acr-scanner` is one readiness checker among several, and we would rather you used the right one for your question.
 Ours applies one public grid to every platform and publishes the results; the others below are useful to test a
-store in depth or on one protocol. Listed alphabetically, each described by its own documentation (checked
-2026-12-08):
+store in depth or on one protocol, and some are run by a commerce platform or a vendor, which we name. Listed
+alphabetically, each described by its own documentation (checked 2026-12-08, updated 2026-12-23):
 
 - [agent-readiness-cli](https://pypi.org/project/agent-readiness-cli/): Python, MIT. Scores any URL on llms.txt,
   JSON-LD, AI-bot rules in robots.txt, MCP and more.
 - [agentready](https://github.com/swarmclawai/agentready): TypeScript, npm. Readiness scanner for agent-facing
   websites, merchants, APIs and docs.
+- [Agentic Commerce Readiness Scanner](https://www.agenticcommerce.shop/): run by the Agentic Commerce Alliance, with
+  shopware AG. Reads what an agent can see without an account (crawl rules, product pages, structured data, feeds,
+  policies); its UCP simulator also walks a test checkout with a virtual agent.
 - [AI Agent Readiness for Magento 2](https://packagist.org/packages/expandingwebcom/module-agent-readiness): MIT.
   Runs readiness checks inside the Magento / Adobe Commerce admin.
 - [Is It Agent Ready?](https://isitagentready.com/): web scanner for discovery, content, bot access control and
