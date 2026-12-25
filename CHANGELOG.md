@@ -4,6 +4,19 @@ Two version numbers move independently: the **engine** (this package, semver) an
 scoring grid, `src/acr_scanner/methodology/v*.json`). A collection fix bumps the engine only; a grid change
 publishes a new grid file, bumps `methodology_version`, and is applied to stored evidence by rescoring.
 
+## Correction — US audits of 5 December 2026
+
+_Published 2026-12-25._
+
+These audits counted requests that were never sent as missing signals. 18,116 stores published on 7 December were
+affected. 18,074 were audited again between 8 and 14 December with engine 0.1.1, and 16,287 grades changed (16,258
+up, 29 down). 42 stores could not be measured again and keep their previous audit. Figures quoted from the index
+between 7 and 14 December understated agent readiness, especially on Shopify.
+
+Known limits of engine 0.1.1, not corrected yet: two checks can miss a signal that a store does publish. They are
+WebMCP tools registered in a form the engine does not look for (3 points), and UCP signing keys published in `keys`,
+the field used since UCP 2026-08-25 (2 points).
+
 ## Engine 0.1.1 — 2026-12-08
 
 A request that was not tried, failed, was rate-limited or got a gateway error never counts as an absence.
