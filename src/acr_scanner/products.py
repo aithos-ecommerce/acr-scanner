@@ -21,11 +21,16 @@ def jsonld_blocks(soup):
         raw = raw.strip()
         if not raw:
             continue
+        payload = raw
+        for opening, closing in (("//<![CDATA[", "//]]>"), ("/*<![CDATA[*/", "/*]]>*/")):
+            if raw.startswith(opening) and raw.endswith(closing):
+                payload = raw[len(opening):-len(closing)]
+                break
         try:
-            data = json.loads(raw)
+            data = json.loads(payload)
         except Exception:
             try:
-                data = json.loads(re.sub(r"[\x00-\x1f]", " ", raw))
+                data = json.loads(re.sub(r"[\x00-\x1f]", " ", payload))
             except Exception:
                 out.append({"_unparsable": raw[:200]})
                 continue
