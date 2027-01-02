@@ -75,6 +75,19 @@ def test_good_store_scores_as_expected():
     json.dumps(ev)  # serialisable
 
 
+@pytest.mark.parametrize("prefix", ["", "http://schema.org/", "https://schema.org/", "schema:"])
+def test_schema_type_prefixes_keep_store_data_score(prefix):
+    site = good_store()
+    for url in ("https://www.mugs.example/products/blue-mug", "https://www.mugs.example/products/red-mug"):
+        status, headers, body = site.routes[url]
+        site.routes[url] = (status, headers, body.replace('"@type":"Product"', f'"@type":"{prefix}Product"'))
+    ev = scan("mugs.example", fetcher=fetcher(site), origin="us")
+    s = score(ev)
+    assert s.checks["product_ld"] and s.checks["price"] and s.checks["stock"] and s.checks["identifier"] and s.checks["policies"]
+    assert s.pillars["data"] == 20
+    assert s.total == 84
+
+
 def test_politeness():
     site = good_store()
     f = fetcher(site)

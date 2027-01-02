@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 
-from acr_scanner.products import microdata_items, product_summary
+from acr_scanner.products import microdata_items, product_summary, types_of
 
 
 def items_for(body):
@@ -55,3 +55,14 @@ def test_product_summary_returns_false_for_non_product_microdata():
     )
     summary = product_summary(html, "https://example.com/breadcrumbs")
     assert summary["is_product"] is False
+
+
+def test_types_of_normalizes_schema_prefixes_in_lists_only():
+    values = ["Product", "http://schema.org/Thing", "https://schema.org/ProductGroup", "schema:IndividualProduct",
+              "https://example.org/Product", "https://schema.org.example/Product", "other:Product"]
+    assert types_of({"@type": values}) == ["Product", "Thing", "ProductGroup", "IndividualProduct",
+                                           "https://example.org/Product", "https://schema.org.example/Product", "other:Product"]
+    assert values[1] == "http://schema.org/Thing"
+    assert types_of({"@type": "https://example.org/Product"}) == ["https://example.org/Product"]
+    assert types_of({"@type": "Product"}) == ["Product"]
+    assert types_of({}) == []
