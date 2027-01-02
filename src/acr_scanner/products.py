@@ -48,7 +48,13 @@ def jsonld_blocks(soup):
 
 def types_of(d):
     t = d.get("@type") if isinstance(d, dict) else None
-    return [t] if isinstance(t, str) else (t or [])
+    if isinstance(t, str):
+        t = [t]
+    if not isinstance(t, list):
+        return t or []
+    # JSON-LD often spells schema.org types with the full URL or a compact IRI.
+    return [re.sub(r"^(?:https?://schema\.org/|schema:)(?=.)", "", name) if isinstance(name, str) else name
+            for name in t]
 
 
 def price_of(o):
